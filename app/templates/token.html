@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>توکن API</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f2f5f9;
+            padding: 20px;
+            direction: rtl;
+        }
+        body.dark { background: #0f172a; }
+        .container { width:100%; max-width:540px; }
+        .card {
+            background:#ffffff;
+            border-radius:28px;
+            padding:40px 34px;
+            box-shadow:0 12px 40px rgba(0,0,0,0.05);
+            border:1px solid rgba(0,0,0,0.02);
+            text-align:center;
+        }
+        body.dark .card { background:#1e293b; border-color:#2d3e4e; box-shadow:0 12px 40px rgba(0,0,0,0.4); }
+        .icon { font-size:3rem; margin-bottom:4px; }
+        .title { font-size:1.5rem; font-weight:700; color:#1a202c; }
+        body.dark .title { color:#e2e8f0; }
+        .desc { font-size:0.9rem; color:#64748b; margin-bottom:28px; }
+        body.dark .desc { color:#94a3b8; }
+
+        .token-box {
+            background:#f8fafc;
+            border-radius:18px;
+            padding:20px 24px;
+            border:2px solid #e2e8f0;
+            margin-bottom:24px;
+            direction:ltr;
+            text-align:left;
+            position:relative;
+        }
+        body.dark .token-box { background:#0f172a; border-color:#334155; }
+        .token-box .label {
+            display:block;
+            font-size:0.7rem;
+            font-weight:700;
+            color:#2b6cb0;
+            text-transform:uppercase;
+            letter-spacing:0.5px;
+            margin-bottom:4px;
+            direction:rtl;
+            text-align:right;
+        }
+        body.dark .token-box .label { color:#63b3ed; }
+        .token-box code {
+            display:block;
+            font-family:'Courier New', monospace;
+            font-size:1rem;
+            font-weight:600;
+            color:#1a202c;
+            word-break:break-all;
+            background:transparent;
+            padding:0;
+        }
+        body.dark .token-box code { color:#e2e8f0; }
+        .token-box .empty-token {
+            color:#fc8181;
+            font-weight:600;
+            font-size:0.95rem;
+            text-align:center;
+            direction:rtl;
+        }
+
+        .btn-group {
+            display:flex;
+            gap:12px;
+            flex-wrap:wrap;
+            justify-content:center;
+            margin:6px 0 18px 0;
+        }
+        .btn {
+            padding:11px 28px;
+            border:none;
+            border-radius:40px;
+            font-size:0.9rem;
+            font-weight:600;
+            cursor:pointer;
+            transition:0.2s;
+            font-family:inherit;
+            display:inline-flex;
+            align-items:center;
+            gap:8px;
+            text-decoration:none;
+        }
+        .btn-primary { background:#2b6cb0; color:#fff; }
+        .btn-primary:hover { background:#1a4f8b; transform:scale(0.97); }
+        .btn-success { background:#48bb78; color:#fff; }
+        .btn-success:hover { background:#38a169; transform:scale(0.97); }
+        .btn-success:disabled { opacity:0.5; cursor:not-allowed; transform:none; }
+        .btn-outline {
+            background:transparent;
+            border:2px solid #2b6cb0;
+            color:#2b6cb0;
+        }
+        body.dark .btn-outline { border-color:#63b3ed; color:#63b3ed; }
+        .btn-outline:hover { background:#2b6cb0; color:#fff; }
+        body.dark .btn-outline:hover { background:#63b3ed; color:#0f172a; }
+
+        .hint {
+            font-size:0.8rem;
+            color:#94a3b8;
+            background:#f1f5f9;
+            padding:10px 16px;
+            border-radius:14px;
+            display:inline-block;
+            direction:ltr;
+            text-align:left;
+            margin-top:4px;
+        }
+        body.dark .hint { background:#0f172a; color:#94a3b8; }
+        .hint code {
+            background:rgba(0,0,0,0.04);
+            padding:2px 10px;
+            border-radius:8px;
+            font-size:0.75rem;
+            font-weight:600;
+            color:#2b6cb0;
+            direction:ltr;
+        }
+        body.dark .hint code { background:rgba(99,179,237,0.1); color:#63b3ed; }
+
+        .theme-toggle {
+            position:fixed;
+            top:20px;
+            left:20px;
+            background:#fff;
+            border:1px solid #e2e8f0;
+            border-radius:40px;
+            padding:7px 18px;
+            font-size:0.85rem;
+            font-weight:600;
+            color:#1a202c;
+            cursor:pointer;
+            display:flex;
+            align-items:center;
+            gap:8px;
+            z-index:100;
+            font-family:inherit;
+        }
+        body.dark .theme-toggle { background:#1e293b; border-color:#334155; color:#e2e8f0; }
+        .theme-toggle:hover { transform:scale(0.96); }
+
+        .toast {
+            position:fixed;
+            bottom:30px;
+            left:50%;
+            transform:translateX(-50%);
+            padding:12px 32px;
+            border-radius:40px;
+            font-weight:600;
+            font-size:0.9rem;
+            z-index:999;
+            opacity:0;
+            transition:0.4s;
+            pointer-events:none;
+            box-shadow:0 8px 30px rgba(0,0,0,0.1);
+        }
+        .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+        .toast.success { background:#48bb78; color:#fff; }
+        .toast.error { background:#fc8181; color:#fff; }
+        .toast.info { background:#63b3ed; color:#fff; }
+
+        @media (max-width:480px) {
+            .card { padding:28px 20px; }
+            .title { font-size:1.25rem; }
+            .icon { font-size:2.4rem; }
+            .token-box { padding:16px 18px; }
+            .token-box code { font-size:0.8rem; }
+            .btn { padding:10px 18px; font-size:0.85rem; width:100%; justify-content:center; }
+            .btn-group { flex-direction:column; gap:10px; }
+            .theme-toggle { top:12px; left:12px; padding:6px 14px; font-size:0.8rem; }
+            .hint { font-size:0.7rem; padding:8px 12px; }
+        }
+    </style>
+</head>
+<body>
+
+    <button class="theme-toggle" id="themeToggle">🌓 تم</button>
+
+    <div class="container">
+        <div class="card">
+            <div class="icon">🔑</div>
+            <div class="title">توکن API</div>
+            <div class="desc">توکن دسترسی شما به سرور</div>
+
+            <!-- Token Box -->
+            <div class="token-box">
+                <span class="label">🔐 توکن</span>
+                {% if token %}
+                    <code id="tokenValue">{{ token }}</code>
+                {% else %}
+                    <div class="empty-token">❌ توکنی یافت نشد</div>
+                {% endif %}
+            </div>
+
+            <!-- Buttons -->
+            <div class="btn-group">
+                {% if token %}
+                    <button class="btn btn-success" id="copyBtn">📋 کپی توکن</button>
+                {% else %}
+                    <button class="btn btn-success" id="copyBtn" disabled>📋 کپی توکن (غیرفعال)</button>
+                {% endif %}
+                <a href="/" class="btn btn-primary">🏠 داشبورد</a>
+                <a href="/auth/login" class="btn btn-outline">🔄 توکن جدید</a>
+            </div>
+
+            <!-- Hint -->
+            <div class="hint">
+                <code>Authorization: Bearer &lt;TOKEN&gt;</code>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // ===== Theme =====
+        const themeToggle = document.getElementById('themeToggle');
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark');
+            localStorage.setItem('darkMode', document.body.classList.contains('dark'));
+        });
+        if (localStorage.getItem('darkMode') === 'true') {
+            document.body.classList.add('dark');
+        }
+
+        // ===== Toast =====
+        function showToast(msg, type = 'info') {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.className = 'toast ' + type + ' show';
+            clearTimeout(toast._timeout);
+            toast._timeout = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // ===== Copy Token =====
+        const copyBtn = document.getElementById('copyBtn');
+        const tokenElement = document.getElementById('tokenValue');
+
+        copyBtn.addEventListener('click', function() {
+            // اگه دکمه غیرفعاله، کاری نکن
+            if (this.disabled) {
+                showToast('❌ توکنی برای کپی وجود ندارد', 'error');
+                return;
+            }
+
+            // اگه المنت توکن وجود نداره یا خالی‌ست
+            if (!tokenElement) {
+                showToast('❌ توکنی برای کپی وجود ندارد', 'error');
+                return;
+            }
+
+            const token = tokenElement.textContent.trim();
+            if (!token || token === '') {
+                showToast('❌ توکنی برای کپی وجود ندارد', 'error');
+                return;
+            }
+
+            // کپی با Clipboard API یا fallback
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(token).then(() => {
+                    showToast('✅ توکن کپی شد!', 'success');
+                }).catch(() => {
+                    fallbackCopy(token);
+                });
+            } else {
+                fallbackCopy(token);
+            }
+        });
+
+        function fallbackCopy(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('✅ توکن کپی شد!', 'success');
+            } catch (err) {
+                showToast('❌ کپی نشد، لطفاً دستی کپی کنید', 'error');
+            }
+            document.body.removeChild(textarea);
+        }
+    </script>
+
+</body>
+</html>

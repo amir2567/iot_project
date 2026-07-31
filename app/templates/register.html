@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ثبت‌نام | داشبورد IoT</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f2f5f9;
+            padding: 20px;
+            direction: rtl;
+        }
+        body.dark {
+            background: #0f172a;
+        }
+        .container { width: 100%; max-width: 420px; }
+        .card {
+            background: #ffffff;
+            border-radius: 28px;
+            padding: 40px 32px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.05);
+            border: 1px solid rgba(0,0,0,0.02);
+        }
+        body.dark .card {
+            background: #1e293b;
+            border-color: #2d3e4e;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+        }
+        .logo { text-align:center; font-size:2.8rem; margin-bottom:6px; }
+        .title { text-align:center; font-size:1.5rem; font-weight:700; color:#1a202c; }
+        body.dark .title { color:#e2e8f0; }
+        .subtitle { text-align:center; font-size:0.9rem; color:#64748b; margin-bottom:28px; }
+        body.dark .subtitle { color:#94a3b8; }
+
+        .form-group { margin-bottom:20px; }
+        .form-group label { display:block; font-size:0.85rem; font-weight:600; color:#334155; margin-bottom:6px; }
+        body.dark .form-group label { color:#cbd5e1; }
+        .form-group input {
+            width:100%;
+            padding:12px 16px;
+            border-radius:16px;
+            border:2px solid #e2e8f0;
+            background:#f8fafc;
+            font-size:0.95rem;
+            outline:none;
+            color:#1a202c;
+            font-family:inherit;
+        }
+        body.dark .form-group input {
+            background:#0f172a;
+            border-color:#334155;
+            color:#e2e8f0;
+        }
+        .form-group input:focus {
+            border-color:#2b6cb0;
+            box-shadow:0 0 0 4px rgba(43,108,176,0.1);
+        }
+        .btn {
+            width:100%;
+            padding:14px;
+            border:none;
+            border-radius:40px;
+            font-size:1rem;
+            font-weight:700;
+            background:#2b6cb0;
+            color:white;
+            cursor:pointer;
+            transition:0.2s;
+            font-family:inherit;
+            margin-top:4px;
+        }
+        .btn:hover { background:#1a4f8b; transform:scale(0.98); }
+
+        .footer-text {
+            text-align:center;
+            margin-top:20px;
+            font-size:0.9rem;
+            color:#64748b;
+        }
+        body.dark .footer-text { color:#94a3b8; }
+        .footer-text a {
+            color:#2b6cb0;
+            text-decoration:none;
+            font-weight:600;
+        }
+        body.dark .footer-text a { color:#63b3ed; }
+        .footer-text a:hover { text-decoration:underline; }
+
+        .theme-toggle {
+            position:fixed;
+            top:20px;
+            left:20px;
+            background:#fff;
+            border:1px solid #e2e8f0;
+            border-radius:40px;
+            padding:7px 18px;
+            font-size:0.85rem;
+            font-weight:600;
+            color:#1a202c;
+            cursor:pointer;
+            display:flex;
+            align-items:center;
+            gap:8px;
+            z-index:100;
+            font-family:inherit;
+        }
+        body.dark .theme-toggle {
+            background:#1e293b;
+            border-color:#334155;
+            color:#e2e8f0;
+        }
+        .theme-toggle:hover { transform:scale(0.96); }
+
+        .toast {
+            position:fixed;
+            bottom:30px;
+            left:50%;
+            transform:translateX(-50%);
+            padding:12px 32px;
+            border-radius:40px;
+            font-weight:600;
+            font-size:0.9rem;
+            z-index:999;
+            opacity:0;
+            transition:0.4s;
+            pointer-events:none;
+            box-shadow:0 8px 30px rgba(0,0,0,0.1);
+        }
+        .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+        .toast.success { background:#48bb78; color:#fff; }
+        .toast.error { background:#fc8181; color:#fff; }
+        .toast.info { background:#63b3ed; color:#fff; }
+
+        @media (max-width:480px) {
+            .card { padding:28px 20px; }
+            .title { font-size:1.25rem; }
+            .logo { font-size:2.2rem; }
+            .theme-toggle { top:12px; left:12px; padding:6px 14px; font-size:0.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <button class="theme-toggle" id="themeToggle">🌓 تم</button>
+
+    <div class="container">
+        <div class="card">
+            <div class="logo">📡</div>
+            <div class="title">ثبت‌نام</div>
+            <div class="subtitle">ایجاد حساب کاربری جدید</div>
+
+            <!-- فرم عادی با action مستقیم -->
+            <form action="/auth/register" method="POST">
+                <div class="form-group">
+                    <label for="username">👤 نام کاربری</label>
+                    <input type="text" id="username" name="username" placeholder="مثلاً: amir" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">🔒 رمز عبور</label>
+                    <input type="password" id="password" name="password" placeholder="حداقل ۶ کاراکتر" required>
+                </div>
+                <button type="submit" class="btn">🚀 ثبت‌نام</button>
+            </form>
+
+            <div class="footer-text">
+                قبلاً حساب داری؟ <a href="/auth/login">وارد شو</a>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // ===== Theme =====
+        const themeToggle = document.getElementById('themeToggle');
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark');
+            localStorage.setItem('darkMode', document.body.classList.contains('dark'));
+        });
+        if (localStorage.getItem('darkMode') === 'true') {
+            document.body.classList.add('dark');
+        }
+
+        // ===== نمایش پیام خطا از URL (اگر سرور ارور برگردونه) =====
+        const urlParams = new URLSearchParams(window.location.search);
+        const error = urlParams.get('error');
+        if (error) {
+            const toast = document.getElementById('toast');
+            toast.textContent = '❌ ' + decodeURIComponent(error);
+            toast.className = 'toast error show';
+            setTimeout(() => toast.classList.remove('show'), 4000);
+        }
+    </script>
+
+</body>
+</html>
